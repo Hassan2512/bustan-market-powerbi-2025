@@ -1,0 +1,23 @@
+relationship AutoDetected_0aa0f256-39ae-43ca-850f-b3b5ffc580cb
+	fromColumn: Sales.BranchID
+	toColumn: Branches.BranchID
+
+relationship AutoDetected_ef98cbfd-8efc-4085-93aa-460d037ffbd1
+	fromColumn: Sales.ProductID
+	toColumn: Products.ProductID
+
+relationship f8303295-48ab-6392-c986-d5057567c72b
+	fromColumn: Sales.Cust_ID
+	toColumn: Customers.CustomerID
+
+relationship 99cd2a10-3837-9a5f-18fa-95a8477601f6
+	fromColumn: Sales.OrderDate
+	toColumn: Calendar.Date
+
+relationship a4aabc12-2c73-f897-fdf6-315d2943f06b
+	fromColumn: Targets.TargetDate
+	toColumn: Calendar.Date
+
+relationship c12f97c2-2ac7-c669-c823-7a81ce072475
+	fromColumn: Targets.Branch
+	toColumn: Branches.Branch

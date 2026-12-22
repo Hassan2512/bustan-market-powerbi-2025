@@ -1,0 +1,49 @@
+table Branches
+	lineageTag: 6b6e0294-0d09-44bb-83f6-cc66b84e3183
+
+	column BranchID
+		dataType: string
+		lineageTag: 55ac23ef-af74-4752-ad9f-060822ce6b08
+		summarizeBy: none
+		sourceColumn: BranchID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Branch
+		dataType: string
+		lineageTag: ca79ed1d-9fb7-4d13-ad71-ebc6484687f3
+		summarizeBy: none
+		sourceColumn: Branch
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: f0805c05-099c-4463-979e-01b37d4e496c
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: a8eb3fa0-dab1-45ba-8460-6bbf5a928599
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Branches = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("E:\simester 7\project\store_model.xlsx"), null, true),
+				    Branches_Table = Source{[Item="Branches",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Branches_Table,{{"BranchID", type text}, {"Branch", type text}, {"City", type text}, {"Region", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

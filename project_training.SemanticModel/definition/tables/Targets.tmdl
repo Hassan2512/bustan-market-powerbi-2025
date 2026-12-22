@@ -1,0 +1,59 @@
+table Targets
+	lineageTag: f519f0e5-3469-48b9-b39a-a0db791c0708
+
+	column Branch
+		dataType: string
+		isHidden
+		lineageTag: 21ffab79-4cdc-47d7-a2f7-fa295f757d40
+		summarizeBy: none
+		sourceColumn: Branch
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		isHidden
+		lineageTag: 8becf92e-c6c5-4637-8dd9-b672bed60ac1
+		summarizeBy: none
+		sourceColumn: MonthName
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetAmount
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 143167e9-2e2c-4b3f-b647-d91e445a9c2e
+		summarizeBy: sum
+		sourceColumn: TargetAmount
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetDate
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 143167e9-2e2c-4b3f-b647-d91e445a9c2f
+		summarizeBy: none
+		sourceColumn: TargetDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Targets = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("E:\simester 7\project\messy_sales_Q1.xlsx"), null, true),
+				    Targets_Sheet = Source{[Item="Targets",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Targets_Sheet, [PromoteAllScalars=true]),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Promoted Headers", {"Branch"}, "MonthName", "TargetAmount"),
+				    #"Extracted Branch" = Table.TransformColumns(#"Unpivoted Columns", {{"Branch", each Text.AfterDelimiter(_, " - "), type text}}),
+				    #"Added TargetDate" = Table.AddColumn(#"Extracted Branch", "TargetDate", each #date(2025, List.PositionOf({"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"}, [MonthName]) + 1, 1), type date),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added TargetDate",{{"Branch", type text}, {"MonthName", type text}, {"TargetAmount", Int64.Type}, {"TargetDate", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation

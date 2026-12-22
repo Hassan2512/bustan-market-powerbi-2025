@@ -1,0 +1,88 @@
+table _Measures
+	lineageTag: 39ebc531-8b29-4e98-96ef-f6d8e817fb35
+
+	measure 'Total Sales' = SUM(Sales[Sales])
+		formatString: #,##0
+		lineageTag: 1e1ce5aa-5c00-4254-8bd8-0323b4f96899
+
+	measure 'Total Orders' = DISTINCTCOUNT(Sales[OrderID])
+		formatString: #,##0
+		lineageTag: 9bff2027-b081-47de-8b41-8c2cf1a8a19c
+
+	measure 'Total Customers' = DISTINCTCOUNT(Sales[Cust_ID])
+		formatString: #,##0
+		lineageTag: 35d367f1-3506-41cf-95e6-92629c7721a2
+
+	measure 'Total Units' = SUM(Sales[Quantity])
+		formatString: #,##0
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000001
+
+	measure 'Avg Order Value' = DIVIDE([Total Sales], [Total Orders])
+		formatString: #,##0.00
+		lineageTag: 40747fef-964a-4809-963f-4497ed711579
+
+	measure '% of Company Sales' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Branches)))
+		formatString: 0.00%
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000002
+
+	measure '% of Product Sales' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Products)))
+		formatString: 0.00%
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000003
+
+	measure 'Gold Members' = CALCULATE(DISTINCTCOUNT(Sales[Cust_ID]), Customers[Membership] = "Gold")
+		formatString: #,##0
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000004
+
+	measure 'Gold Members Sales' = CALCULATE([Total Sales], Customers[Membership] = "Gold")
+		formatString: #,##0
+		lineageTag: 3bb8ec3c-41e8-4db3-8ff0-182feecc3de0
+
+	measure '% Gold Members Sales' = DIVIDE([Gold Members Sales], CALCULATE([Total Sales], ALL(Customers)))
+		formatString: 0.00%
+		lineageTag: 4f5f2da6-d124-471f-b2b5-03d9196f0892
+
+	measure 'Large Orders Sales' = CALCULATE([Total Sales], Sales[Sales] >= 1000)
+		formatString: #,##0
+		lineageTag: 24fb32d2-5009-4990-9fec-d0115cc90930
+
+	measure 'Large Orders Count' = CALCULATE([Total Orders], Sales[Sales] >= 1000)
+		formatString: #,##0
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000005
+
+	measure '% Large Orders Sales' = DIVIDE([Large Orders Sales], [Total Sales])
+		formatString: 0.00%
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000006
+
+	measure '% of Large Orders Sales' = DIVIDE([Large Orders Sales], CALCULATE([Large Orders Sales], ALL(Products)))
+		formatString: 0.00%
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000007
+
+	measure 'Total Target' = SUM(Targets[TargetAmount])
+		formatString: #,##0
+		lineageTag: d2da85f6-1332-4409-b189-7f0c7c15e394
+
+	measure Variance = [Total Sales] - [Total Target]
+		formatString: +#,##0;-#,##0;0
+		lineageTag: cc9b6356-85a8-4eda-bdd4-ead02e95668f
+
+	measure 'Achievement %' = DIVIDE([Total Sales], [Total Target])
+		formatString: 0.00%
+		lineageTag: e5e3bd55-778e-45d6-98c3-991a4a418424
+
+	measure 'Target Status Color' = IF([Achievement %] < 1, "#D64550", "#1AAB40")
+		isHidden
+		lineageTag: a1b2c3d4-1111-4444-8888-000000000008
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table

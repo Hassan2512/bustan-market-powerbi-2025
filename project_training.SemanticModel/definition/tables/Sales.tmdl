@@ -1,0 +1,98 @@
+table Sales
+	lineageTag: f9901c32-6b76-459b-a83b-7d7fac1afb3e
+
+	column OrderID
+		dataType: string
+		isHidden
+		lineageTag: feac5a04-5123-4155-b410-d9d9c1d9db7b
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDate
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 50d1796b-1548-4726-a436-8f47d8eb5959
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Cust_ID
+		dataType: string
+		isHidden
+		lineageTag: 86e223e4-76a6-498d-aff4-0c70f0bb9fae
+		summarizeBy: none
+		sourceColumn: Cust_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchID
+		dataType: string
+		isHidden
+		lineageTag: 3b162737-27c5-418f-b173-cd0940503eda
+		summarizeBy: none
+		sourceColumn: BranchID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		isHidden
+		lineageTag: 3ce8944e-d122-415d-ac6e-47addbd03485
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e2a5f926-a05f-4217-ac10-819daac17626
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 53dca11a-676a-44bc-98df-9722741bc4b8
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 8b4b1567-bc3b-424d-b39d-d423281847ce
+		summarizeBy: sum
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Size' = IF(Sales[Sales] >= 1000, "Large (>= 1,000 EGP)", "Standard (< 1,000 EGP)")
+		dataType: string
+		lineageTag: 8b4b1567-bc3b-424d-b39d-d423281847cf
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("E:\simester 7\project\store_model.xlsx"), null, true),
+				    Sales_Table = Source{[Item="Sales",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Sales_Table,{{"OrderID", type text}, {"OrderDate", type date}, {"Cust_ID", type text}, {"BranchID", type text}, {"ProductID", type text}, {"Quantity", Int64.Type}, {"UnitPrice", Int64.Type}, {"Sales", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table

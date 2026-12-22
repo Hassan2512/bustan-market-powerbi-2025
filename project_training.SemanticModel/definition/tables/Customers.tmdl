@@ -1,0 +1,58 @@
+table Customers
+	lineageTag: d2b845a9-6a9c-40ac-9e15-de100f58273b
+
+	column CustomerID
+		dataType: string
+		lineageTag: cc91c7c9-a31f-4e19-941a-e56c9737d755
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 1c149f2c-c68a-4872-8bf8-4b699af6c6e8
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: b33628c1-86a6-402d-ab91-97f7fd29d45e
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Membership
+		dataType: string
+		lineageTag: c7b199c7-6caf-4792-bda9-9b025fc5c6c1
+		summarizeBy: none
+		sourceColumn: Membership
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Join Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: 78df5757-7b04-48f1-9aa8-ed646943321d
+		summarizeBy: none
+		sourceColumn: Join Year
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("E:\simester 7\project\store_model.xlsx"), null, true),
+				    Customers_Table = Source{[Item="Customers",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Customers_Table,{{"CustomerID", type text}, {"Customer Name", type text}, {"City", type text}, {"Membership", type text}, {"Join Year", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,41 @@
+table Products
+	lineageTag: bd8bc4e1-ae84-4fb5-a189-453a4e9c8c45
+
+	column ProductID
+		dataType: string
+		lineageTag: d506e09a-4ebf-44cb-bf81-8dd308d48d30
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: 0a99c6c9-f1d4-4248-a008-4b80a4db9dc6
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a990080d-62cc-4b37-87d7-cc792f0fcb4b
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("E:\simester 7\project\store_model.xlsx"), null, true),
+				    Products_Table = Source{[Item="Products",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Products_Table,{{"ProductID", type text}, {"Product", type text}, {"Category", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
