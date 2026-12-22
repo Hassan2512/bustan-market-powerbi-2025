@@ -68,8 +68,6 @@ An interactive **Power BI Project (`.pbip`)** analyzing Bustan Market's 2025 ret
 ├── project_training.pbip              # Power BI Project entry file
 ├── project_training.Report/           # PBIR report definition, pages, visuals & theme
 ├── project_training.SemanticModel/    # TMDL semantic model, relationships & DAX measures
-├── store_model.xlsx                   # Core retail dataset (Sales, Products, Branches, Customers)
-├── messy_sales_Q1.xlsx                # Monthly branch targets source
 └── assets/                            # Dashboard screenshots
 ```
 

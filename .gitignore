@@ -1,2 +1,6 @@
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+*.xlsx
+*.docx
+*.pdf
+*.zip
